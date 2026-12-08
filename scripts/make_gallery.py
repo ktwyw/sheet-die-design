@@ -17,6 +17,7 @@ GALLERY = [
     ("notebooks/part1_distribution/02_tdie.ipynb", 2, "ch02_manifold_size.png"),
     ("notebooks/part1_distribution/03_coathanger.ipynb", 1, "ch03_coathanger_designs.png"),
     ("notebooks/part1_distribution/03_coathanger.ipynb", 2, "ch03_robustness.png"),
+    ("notebooks/part1_distribution/03_coathanger.ipynb", 3, "checks_ch03.png"),
     ("notebooks/part1_distribution/04_hele_shaw.ipynb", 1, "ch04_pressure_fields.png"),
     ("notebooks/part1_distribution/04_hele_shaw.ipynb", 2, "ch04_2d_vs_1d.png"),
     ("notebooks/part1_distribution/05_land.ipynb", 1, "ch05_transfer.png"),

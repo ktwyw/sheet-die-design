@@ -13,8 +13,13 @@ authors = [{name = "Yanwei Wang", email = "yanwei.wang@nu.edu.kz"}]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
 
+[project.urls]
+Homepage = "https://ktwyw.github.io/sheet-die-design/"
+Repository = "https://github.com/ktwyw/sheet-die-design"
+Issues = "https://github.com/ktwyw/sheet-die-design/issues"
+
 [project.optional-dependencies]
-book = ["scipy>=1.10", "matplotlib>=3.7", "jupyter", "nbclient", "nbformat", "jupyter-book"]
+book = ["numpy>=2.0", "scipy>=1.10", "matplotlib>=3.7", "jupyter", "nbclient", "nbformat", "jupyter-book"]
 test = ["pytest>=7", "scipy>=1.10", "pyflakes"]
 
 [tool.setuptools]

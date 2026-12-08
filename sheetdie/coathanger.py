@@ -81,12 +81,18 @@ class ConstantStressDesign:
 
     @property
     def volume(self):
-        """Manifold volume of the whole die (both halves) [m3]: 2 pi R0^2 (3/5) b."""
+        """Projected manifold volume of the whole die (both halves) [m3]: 2 pi R0^2 (3/5) b.
+
+        Integrates pi R(y)^2 dy across the half width (neglecting the curved-axis factor
+        sqrt(1 + L'(y)^2) and the narrow edge strip y > y_c; within 0.4 % of the curved-axis
+        volume for beta <= 0.5 and 1.8-3.7 % below it for beta = 0.75-0.90)."""
         return 2.0 * np.pi * self.R0 ** 2 * 0.6 * self.b
 
 
 def design_constant_stress(Q_half, b, h, L_edge, fluid, beta, T=None):
     """Coat-hanger design with manifold wall stress beta times the slit wall stress."""
+    if not (Q_half > 0.0 and b > 0.0 and h > 0.0 and L_edge > 0.0):
+        raise ValueError("Q_half, b, h and L_edge must be positive")
     if not 0.0 < beta < 1.0:
         raise ValueError("beta must lie in (0, 1)")
     q_bar = Q_half / b
@@ -117,16 +123,28 @@ def throughput_response(design, Q_half_design, k, fluid, T=None, n_points=401):
     the trapezoidal rule on nodes graded towards the edge and solved as one linear system.
     Returns y, ds, eps, n_s, n_m."""
     from .channel import pipe_gradient
+    if not (Q_half_design > 0.0 and k > 0.0):
+        raise ValueError("Q_half_design and k must be positive")
+    if n_points < 3:
+        raise ValueError("n_points must be at least 3")
     b, h = design.b, design.h
     q_bar = Q_half_design / b
+    N = n_points
+    y = b * (1.0 - (1.0 - np.linspace(0.0, 1.0, N)) ** 2)
+    if abs(k - 1.0) < 1e-8:
+        # Smooth limit k -> 1: local tangent indices and zero perturbation.
+        dk = 1e-4
+        n_s = np.log(slit_gradient(q_bar * (1.0 + dk), h, fluid, T)
+                     / slit_gradient(q_bar * (1.0 - dk), h, fluid, T)) / np.log((1.0 + dk) / (1.0 - dk))
+        n_m = np.log(pipe_gradient(Q_half_design * (1.0 + dk), design.R0, fluid, T)
+                     / pipe_gradient(Q_half_design * (1.0 - dk), design.R0, fluid, T)) / np.log((1.0 + dk) / (1.0 - dk))
+        return y, np.zeros(N), 0.0, float(n_s), float(n_m)
     Gs_ratio = slit_gradient(k * q_bar, h, fluid, T) / design.G_s
     Gm1 = pipe_gradient(Q_half_design, design.R0, fluid, T)
     Gm_ratio = pipe_gradient(k * Q_half_design, design.R0, fluid, T) / Gm1
     n_s = np.log(Gs_ratio) / np.log(k)
     n_m = np.log(Gm_ratio) / np.log(k)
     eps = Gm_ratio / Gs_ratio - 1.0
-    N = n_points
-    y = b * (1.0 - (1.0 - np.linspace(0.0, 1.0, N)) ** 2)
     L = np.asarray(design.L(y), dtype=float)
     L0 = float(design.L(0.0))
     gm = -np.asarray(design.dLdy(y), dtype=float) * design.G_s

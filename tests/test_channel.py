@@ -55,5 +55,6 @@ def test_velocity_profile():
     G = slit_gradient(Q_DESIGN, H_GAP, PP)
     xi = np.linspace(-1, 1, 2001)
     u = slit_velocity(xi, G, H_GAP, PP)
-    assert np.trapezoid(u, xi) * H_GAP / 2 == pytest.approx(Q_DESIGN, rel=1e-4)
+    trapezoid = getattr(np, "trapezoid", None) or getattr(np, "trapz")
+    assert trapezoid(u, xi) * H_GAP / 2 == pytest.approx(Q_DESIGN, rel=1e-4)
     assert float(slit_velocity_power_law(0.0, 1.0, 1.0, 1.0)) == pytest.approx(1.5)

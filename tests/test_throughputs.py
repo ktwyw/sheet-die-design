@@ -28,7 +28,8 @@ def test_linear_theory_matches_solver_near_design():
     inner = y < d.y_c
     assert np.abs(change - ds)[inner].max() < 1e-4
     assert np.abs(change)[inner].max() > 0.01
-    assert np.trapezoid(ds, y) == pytest.approx(0.0, abs=1e-12)
+    trapezoid = getattr(np, "trapezoid", None) or getattr(np, "trapz")
+    assert trapezoid(ds, y) == pytest.approx(0.0, abs=1e-12)
 
 
 def test_wall_temperature_function_equals_constant():

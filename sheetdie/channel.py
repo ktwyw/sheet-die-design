@@ -51,10 +51,15 @@ def slit_gradient_power_law(q, h, fluid: PowerLaw, T=None):
 
 
 def slit_velocity_power_law(xi, q, h, n):
-    """Velocity profile u(xi), xi = z/(h/2), for a power-law melt carrying q per unit width."""
+    """Velocity profile u(xi), xi = z/(h/2) in [-1, 1], for a power-law melt carrying q per unit width."""
+    if not (h > 0.0 and 0.0 < n <= 1.0):
+        raise ValueError("h must be positive and n must lie in (0, 1]")
+    xi_arr = np.asarray(xi, dtype=float)
+    if np.any(np.abs(xi_arr) > 1.0 + 1e-12):
+        raise ValueError("xi must lie in [-1, 1]")
     u_mean = q / h
     p = 1.0 + 1.0 / n
-    return u_mean * (2.0 * n + 1.0) / (n + 1.0) * (1.0 - np.abs(np.asarray(xi, dtype=float)) ** p)
+    return u_mean * (2.0 * n + 1.0) / (n + 1.0) * (1.0 - np.minimum(np.abs(xi_arr), 1.0) ** p)
 
 
 def pipe_flux_power_law(G, R, fluid: PowerLaw, T=None):
@@ -99,10 +104,25 @@ def pipe_flux(G, R, fluid, T=None, n_points: int = 201):
 
 
 def _invert_monotone(f, target, lo, hi, tol=1e-12, max_iter=200):
-    """Bisection on log(G) for f(G) = target, with f increasing; written out to be read."""
+    """Bisection on log(G) for f(G) = target, with f increasing; auto-expands the bracket if needed."""
+    if not (np.isfinite(target) and target > 0.0):
+        raise ValueError("target flux must be positive and finite")
     a, b = np.log(lo), np.log(hi)
-    if not (f(np.exp(a)) < target < f(np.exp(b))):
-        raise ValueError("target outside the bracketing interval")
+    step = np.log(1e3)
+    for _ in range(40):
+        fa = f(np.exp(a))
+        if np.isfinite(fa) and fa < target:
+            break
+        a -= step
+    else:
+        raise ValueError("target outside the lower bracketing bound")
+    for _ in range(40):
+        fb = f(np.exp(b))
+        if np.isfinite(fb) and fb > target:
+            break
+        b += step
+    else:
+        raise ValueError("target outside the upper bracketing bound")
     for _ in range(max_iter):
         c = 0.5 * (a + b)
         if f(np.exp(c)) < target:
@@ -116,11 +136,15 @@ def _invert_monotone(f, target, lo, hi, tol=1e-12, max_iter=200):
 
 def slit_gradient(q, h, fluid, T=None, n_points: int = 201):
     """Pressure gradient that pushes q per unit width through a slit, for any melt model."""
+    if not (q > 0.0 and h > 0.0):
+        raise ValueError("q and h must be positive")
     return _invert_monotone(lambda G: float(slit_flux(G, h, fluid, T, n_points)), float(q), 1e-3, 1e12)
 
 
 def pipe_gradient(Q, R, fluid, T=None, n_points: int = 201):
     """Pressure gradient that pushes Q through a pipe, for any melt model."""
+    if not (Q > 0.0 and R > 0.0):
+        raise ValueError("Q and R must be positive")
     return _invert_monotone(lambda G: float(pipe_flux(G, R, fluid, T, n_points)), float(Q), 1e-3, 1e12)
 
 

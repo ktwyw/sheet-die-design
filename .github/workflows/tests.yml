@@ -17,4 +17,5 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[test]"
+      - run: pyflakes sheetdie tests scripts
       - run: pytest -q

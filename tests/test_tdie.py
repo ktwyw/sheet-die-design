@@ -36,8 +36,9 @@ def test_newtonian_tdie_fourth_order():
 
 
 def test_mass_conservation():
+    trapezoid = getattr(np, "trapezoid", None) or getattr(np, "trapz")
     r = solve_tdie(Q_HALF, B, 0.02, H, L, PP)
-    assert np.trapezoid(r.q, r.y) == pytest.approx(Q_HALF, rel=1e-5)
+    assert trapezoid(r.q, r.y) == pytest.approx(Q_HALF, rel=1e-5)
     assert r.Q[0] == pytest.approx(Q_HALF, rel=1e-10)
 
 

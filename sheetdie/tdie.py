@@ -59,6 +59,10 @@ def solve_tdie(Q_half, b, R, h, L, fluid, T=None, n_steps=400, n_grid=2000, tol=
 
     The end pressure is found by the Illinois (safeguarded secant) method on ln p_e:
     Q(centre) rises monotonically with p_e, so the root is bracketed and unique."""
+    if not (Q_half > 0.0 and b > 0.0 and R > 0.0 and h > 0.0 and L > 0.0):
+        raise ValueError("Q_half, b, R, h and L must be positive")
+    if max_shots < 3:
+        raise ValueError("max_shots must be at least 3")
     slit = FluxTable("slit", h, fluid, T, n_grid=n_grid)
     pipe = FluxTable("pipe", R, fluid, T, n_grid=n_grid)
     q_mean = Q_half / b
@@ -67,30 +71,45 @@ def solve_tdie(Q_half, b, R, h, L, fluid, T=None, n_steps=400, n_grid=2000, tol=
     def miss(lp):
         return np.log(_shoot(np.exp(lp), b, L, slit, pipe, n_steps)[1][-1] / Q_half)
 
-    a, fa = np.log(p_u) + 1e-9, None
+    a = np.log(p_u) + 1e-9
     fa = miss(a)
-    c = a - 1.0
-    fc = miss(c)
-    while fc > 0:                                # step down until the root is bracketed
-        c -= 2.0
+    shots = 1
+    if abs(fa) < tol:
+        x, fx = a, fa
+    else:
+        step = -1.0 if fa > 0.0 else 1.0
+        c = a + step
         fc = miss(c)
-    side, shots = 0, 2
-    while shots < max_shots:
-        x = (a * fc - c * fa) / (fc - fa)        # secant point between the brackets
-        fx = miss(x)
         shots += 1
-        if abs(fx) < tol:
-            break
-        if fx * fa > 0:
-            a, fa = x, fx
-            if side == -1:
-                fc *= 0.5
-            side = -1
+        for _ in range(100):
+            if fa * fc <= 0.0:
+                break
+            a, fa = c, fc
+            c = c + 2.0 * step
+            fc = miss(c)
+            shots += 1
         else:
-            c, fc = x, fx
-            if side == 1:
-                fa *= 0.5
-            side = 1
+            raise RuntimeError("solve_tdie failed to bracket the end pressure")
+        x, fx = (c, fc) if abs(fc) < abs(fa) else (a, fa)
+        side = 0
+        while abs(fx) >= tol and shots < max_shots:
+            x = (a * fc - c * fa) / (fc - fa)    # secant point between the brackets
+            fx = miss(x)
+            shots += 1
+            if abs(fx) < tol:
+                break
+            if fx * fa > 0:
+                a, fa = x, fx
+                if side == -1:
+                    fc *= 0.5
+                side = -1
+            else:
+                c, fc = x, fx
+                if side == 1:
+                    fa *= 0.5
+                side = 1
+    if abs(fx) >= tol:
+        raise RuntimeError(f"solve_tdie did not converge after {shots} shots (residual {fx:.2e})")
     s, Q, p = _shoot(np.exp(x), b, L, slit, pipe, n_steps)
     q = slit.flux(p / L)
     return TDieResult(y=(b - s)[::-1], Q=Q[::-1], p=p[::-1], q=q[::-1], shots=shots)
@@ -120,6 +139,10 @@ def solve_manifold_die(Q_half, b, h, R_of_y, L_of_y, dLdy_of_y, fluid, T=None, n
 
     The Runge-Kutta nodes are graded towards the edge, s = b sigma^stretch with sigma uniform,
     because a coat-hanger manifold turns parallel to the flow just before the edge."""
+    if not (Q_half > 0.0 and b > 0.0 and h > 0.0):
+        raise ValueError("Q_half, b and h must be positive")
+    if max_shots < 3:
+        raise ValueError("max_shots must be at least 3")
     slit = FluxTable("slit", h, fluid, T, n_grid=n_grid)
     pipe1 = FluxTable("pipe", 1.0, fluid, T, G_min=1e-4, G_max=1e10, n_grid=n_grid)
     s_grid = b * np.linspace(0.0, 1.0, n_steps + 1) ** stretch
@@ -151,31 +174,42 @@ def solve_manifold_die(Q_half, b, h, R_of_y, L_of_y, dLdy_of_y, fluid, T=None, n
     q_mean = Q_half / b
     x0 = np.log(L_of_y(b) * float(slit.gradient(q_mean)))
     a, fa = x0, miss(x0)
-    step = -1.0 if fa > 0 else 1.0
-    c, fc = a + step, miss(a + step)
-    shots = 2
-    while fa * fc > 0:
-        a, fa = c, fc
-        c = c + step
-        fc = miss(c)
+    shots = 1
+    if abs(fa) < tol:
+        x, fx = a, fa
+    else:
+        step = -1.0 if fa > 0 else 1.0
+        c, fc = a + step, miss(a + step)
         shots += 1
-    side = 0
-    while shots < max_shots:
-        x = (a * fc - c * fa) / (fc - fa)
-        fx = miss(x)
-        shots += 1
-        if abs(fx) < tol:
-            break
-        if fx * fa > 0:
-            a, fa = x, fx
-            if side == -1:
-                fc *= 0.5
-            side = -1
+        for _ in range(100):
+            if fa * fc <= 0.0:
+                break
+            a, fa = c, fc
+            c = c + step
+            fc = miss(c)
+            shots += 1
         else:
-            c, fc = x, fx
-            if side == 1:
-                fa *= 0.5
-            side = 1
+            raise RuntimeError("solve_manifold_die failed to bracket the end pressure")
+        x, fx = (c, fc) if abs(fc) < abs(fa) else (a, fa)
+        side = 0
+        while abs(fx) >= tol and shots < max_shots:
+            x = (a * fc - c * fa) / (fc - fa)
+            fx = miss(x)
+            shots += 1
+            if abs(fx) < tol:
+                break
+            if fx * fa > 0:
+                a, fa = x, fx
+                if side == -1:
+                    fc *= 0.5
+                side = -1
+            else:
+                c, fc = x, fx
+                if side == 1:
+                    fa *= 0.5
+                side = 1
+    if abs(fx) >= tol:
+        raise RuntimeError(f"solve_manifold_die did not converge after {shots} shots (residual {fx:.2e})")
     Q, p = shoot(np.exp(x))
     y = b - s_grid
     q = np.array([float(slit.flux(pi / L_of_y(yi))) for pi, yi in zip(p, y)])

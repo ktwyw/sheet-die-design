@@ -7,8 +7,8 @@ licensed under the Creative Commons Attribution 4.0 International licence (CC BY
 You may share and adapt them for any purpose, provided you give appropriate credit
 (see `CITATION.cff`), link to the licence and indicate whether changes were made.
 
-The Python code (the `sheetdie` package, the tests and the scripts) is licensed
-separately under the MIT licence (see `LICENSE`).
+The Python code (the `sheetdie` package, the tests, the scripts and the code cells of the
+notebooks) is licensed separately under the MIT licence (see `LICENSE`).
 
 ## Data from published papers
 

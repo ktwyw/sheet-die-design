@@ -7,11 +7,14 @@ authors:
     given-names: Yanwei
     email: yanwei.wang@nu.edu.kz
     orcid: "https://orcid.org/0000-0002-8488-9833"
+    affiliation: "Department of Chemical and Materials Engineering, School of Engineering, Nazarbayev University, Astana, Kazakhstan"
 repository-code: "https://github.com/ktwyw/sheet-die-design"
-url: "https://ktwyw.github.io/sheet-die-design"
-license: MIT
+url: "https://ktwyw.github.io/sheet-die-design/"
+license:
+  - MIT
+  - CC-BY-4.0
 version: 1.0.0
-date-released: 2026-12-08
+date-released: "2026-12-08"
 keywords:
   - polymer processing
   - extrusion die
@@ -19,3 +22,14 @@ keywords:
   - non-Newtonian fluid mechanics
   - lubrication theory
   - Jupyter Book
+abstract: >-
+  An open book of executed Jupyter notebooks, built on the NumPy-only core
+  package `sheetdie`, covering pressure-driven flow of shear-thinning melts in
+  slits and pipes, T-die failure, constant-wall-stress coat-hanger manifold
+  design, two-dimensional Hele-Shaw finite-element flow, land/preland
+  disturbance filtering and uniformity indices, Graetz heat transfer, coupled
+  viscous shear heating in von Mises layers, gap-averaged versus gap-resolved
+  whole-die thermal modelling, multi-throughput robustness and thermal control,
+  and validation against published laboratory die measurements. Every model is
+  derived in full and checked against an independent exact or numerical
+  reference.

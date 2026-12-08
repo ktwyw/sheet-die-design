@@ -78,25 +78,25 @@ Die design is usually taught from finished formulas. The formulas hide what they
 
 | | |
 |---|---|
-| <img src="docs/images/ch01_flow_curve.png" width="400"> | <img src="docs/images/ch02_tdie_distribution.png" width="400"> |
+| <img src="docs/images/ch01_flow_curve.png" width="400" alt="Chapter 1: flow curve and velocity profiles"> | <img src="docs/images/ch02_tdie_distribution.png" width="400" alt="Chapter 2: flow from T-dies with 10, 20 and 40 mm manifolds"> |
 | Ch. 1: flow curve and velocity profiles | Ch. 2: flow from T-dies with 10, 20 and 40 mm manifolds |
-| <img src="docs/images/ch02_manifold_size.png" width="400"> | <img src="docs/images/ch03_coathanger_designs.png" width="400"> |
+| <img src="docs/images/ch02_manifold_size.png" width="400" alt="Chapter 2: how large the manifold must be"> | <img src="docs/images/ch03_coathanger_designs.png" width="400" alt="Chapter 3: coat-hanger dies with constant manifold wall stress"> |
 | Ch. 2: how large the manifold must be | Ch. 3: coat-hanger dies with constant manifold wall stress |
-| <img src="docs/images/ch03_robustness.png" width="400"> | <img src="docs/images/checks_ch03.png" width="400"> |
+| <img src="docs/images/ch03_robustness.png" width="400" alt="Chapter 3: a design point is not an operating range"> | <img src="docs/images/checks_ch03.png" width="400" alt="Chapter 3: verification checks"> |
 | Ch. 3: a design point is not an operating range | Ch. 3: checks |
-| <img src="docs/images/ch04_pressure_fields.png" width="400"> | <img src="docs/images/ch04_2d_vs_1d.png" width="400"> |
+| <img src="docs/images/ch04_pressure_fields.png" width="400" alt="Chapter 4: pressure and flow direction in the slit"> | <img src="docs/images/ch04_2d_vs_1d.png" width="400" alt="Chapter 4: two-dimensional against one-dimensional exit flow"> |
 | Ch. 4: pressure and flow direction in the slit | Ch. 4: two-dimensional against one-dimensional exit flow |
-| <img src="docs/images/ch05_transfer.png" width="400"> | <img src="docs/images/ch05_indices.png" width="400"> |
+| <img src="docs/images/ch05_transfer.png" width="400" alt="Chapter 5: how a land and a preland filter disturbances"> | <img src="docs/images/ch05_indices.png" width="400" alt="Chapter 5: four ways to measure uniformity"> |
 | Ch. 5: how a land and a preland filter disturbances | Ch. 5: four ways to measure uniformity |
-| <img src="docs/images/ch06_temperature.png" width="400"> | <img src="docs/images/ch06_nusselt.png" width="400"> |
+| <img src="docs/images/ch06_temperature.png" width="400" alt="Chapter 6: how slowly a die cools its melt"> | <img src="docs/images/ch06_nusselt.png" width="400" alt="Chapter 6: Nusselt numbers of a shear-thinning melt"> |
 | Ch. 6: how slowly a die cools its melt | Ch. 6: Nusselt numbers of a shear-thinning melt |
-| <img src="docs/images/ch07_land_heating.png" width="400"> | <img src="docs/images/ch07_redistribution.png" width="400"> |
+| <img src="docs/images/ch07_land_heating.png" width="400" alt="Chapter 7: shear heating in the land"> | <img src="docs/images/ch07_redistribution.png" width="400" alt="Chapter 7: heating with throughput and flow redistribution"> |
 | Ch. 7: shear heating in the land | Ch. 7: heating with throughput, and the flow it moves to the centre |
-| <img src="docs/images/ch08_single_slit.png" width="400"> | <img src="docs/images/ch08_whole_die.png" width="400"> |
+| <img src="docs/images/ch08_single_slit.png" width="400" alt="Chapter 8: where the averaged temperature goes wrong"> | <img src="docs/images/ch08_whole_die.png" width="400" alt="Chapter 8: averaged against resolved temperature in the whole die"> |
 | Ch. 8: where the averaged temperature goes wrong | Ch. 8: averaged against resolved temperature in the whole die |
-| <img src="docs/images/ch09_drift.png" width="400"> | <img src="docs/images/ch09_design_and_control.png" width="400"> |
+| <img src="docs/images/ch09_drift.png" width="400" alt="Chapter 9: how the distribution drifts with throughput"> | <img src="docs/images/ch09_design_and_control.png" width="400" alt="Chapter 9: choosing the design and die temperature control"> |
 | Ch. 9: how the distribution drifts with throughput | Ch. 9: choosing the design, and the die temperature as a control |
-| <img src="docs/images/ch10_pressure_and_temperature.png" width="400"> | <img src="docs/images/ch10_distribution.png" width="400"> |
+| <img src="docs/images/ch10_pressure_and_temperature.png" width="400" alt="Chapter 10: inferring a missing dimension of a laboratory die"> | <img src="docs/images/ch10_distribution.png" width="400" alt="Chapter 10: predicted against measured flow distribution"> |
 | Ch. 10: inferring a missing dimension of a laboratory die | Ch. 10: predicted against measured distribution |
 
 ## Installation
@@ -201,20 +201,41 @@ Other *Learning by Computing* books by the same author are on [github.com/ktwyw]
 
 ## Roadmap
 
-- **Part I — Distributing the flow:** complete.
-- **Part II — Heat:** complete.
-- **Part III — Design:** complete.
+All three parts (ten chapters and forty worked exercises) are complete. Planned additions:
 
-Possible additions: residence time and stagnation in the manifold; elastic deflection of the die body coupled to the flow; a comparison with measurements of the lip gap and the wall temperature of a laboratory die, which Chapter 10 shows are needed.
+- Residence time and stagnation in the manifold.
+- Elastic deflection of the die body coupled to the flow.
+- Comparison with measurements of the lip gap and the wall temperature of a laboratory die, which
+  Chapter 10 shows are needed.
+
+Corrections and suggestions are welcome through the
+[issue tracker](https://github.com/ktwyw/sheet-die-design/issues).
 
 ## Author
 
-Yanwei Wang · yanwei.wang@nu.edu.kz · ORCID [0000-0002-8488-9833](https://orcid.org/0000-0002-8488-9833)
+**Yanwei Wang**, Department of Chemical and Materials Engineering, School of Engineering, Nazarbayev
+University, Astana, Kazakhstan · yanwei.wang@nu.edu.kz ·
+[GitHub @ktwyw](https://github.com/ktwyw) ·
+[ORCID 0000-0002-8488-9833](https://orcid.org/0000-0002-8488-9833)
 
 ## Citing
 
-If you use this book or its code, please cite it as described in [CITATION.cff](CITATION.cff).
+To cite this book or the `sheetdie` package, use the **Cite this repository** button on this page
+(from [`CITATION.cff`](CITATION.cff)), or:
+
+```bibtex
+@software{Wang2026sheetdie,
+  author  = {Wang, Yanwei},
+  title   = {{Coat-Hanger Sheet Dies} --- Learning by Computing},
+  version = {1.0.0},
+  year    = {2026},
+  url     = {https://github.com/ktwyw/sheet-die-design}
+}
+```
 
 ## License
 
-Code: MIT ([LICENSE](LICENSE)). Text, figures and notebook outputs: CC BY 4.0 ([DATA_LICENSE.md](DATA_LICENSE.md)). The measurements used in Chapter 10 come from Arpin, Lafleur and Sanschagrin (1994) and remain theirs; see [DATA_LICENSE.md](DATA_LICENSE.md).
+- Code (`sheetdie/`, `tests/`, `scripts/` and the code cells of the notebooks): [MIT](LICENSE).
+- Text, figures and notebook outputs: [CC BY 4.0](DATA_LICENSE.md). The measurements used in
+  Chapter 10 come from Arpin, Lafleur and Sanschagrin (1994) and remain theirs; see
+  [DATA_LICENSE.md](DATA_LICENSE.md).

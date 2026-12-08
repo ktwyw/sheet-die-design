@@ -46,8 +46,9 @@ def test_two_layer_transfer():
 
 
 def test_velocity_index_floor():
+    trapezoid = getattr(np, "trapezoid", None) or getattr(np, "trapz")
     xi = np.linspace(0.0, 1.0, 200001)
     for n in (0.3, 0.6, 1.0):
         phi = (2 * n + 1) / (n + 1) * (1 - xi ** (1 + 1 / n))
         floor = 2 * n / (2 * n + 1) * (n / (2 * n + 1)) ** (n / (n + 1))
-        assert np.trapezoid(np.abs(phi - 1), xi) == pytest.approx(floor, abs=1e-9)
+        assert trapezoid(np.abs(phi - 1), xi) == pytest.approx(floor, abs=1e-9)

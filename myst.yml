@@ -6,6 +6,8 @@ project:
     - name: Yanwei Wang
       email: yanwei.wang@nu.edu.kz
       orcid: 0000-0002-8488-9833
+      affiliations:
+        - School of Engineering, Nazarbayev University
   license:
     content: CC-BY-4.0
     code: MIT

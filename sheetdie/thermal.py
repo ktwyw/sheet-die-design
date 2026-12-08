@@ -18,6 +18,8 @@ import numpy as np
 
 from .channel import slit_gradient, slit_velocity
 
+_trapezoid = getattr(np, "trapezoid", None) or getattr(np, "trapz")
+
 
 @dataclass(frozen=True)
 class MeltThermal:
@@ -25,6 +27,12 @@ class MeltThermal:
     rho: float               # density [kg/m3]
     cp: float                # specific heat capacity [J/(kg K)]
     k: float                 # thermal conductivity [W/(m K)]
+
+    def __post_init__(self):
+        for name in ("rho", "cp", "k"):
+            val = getattr(self, name)
+            if not (np.isfinite(val) and val > 0.0):
+                raise ValueError(f"{name} must be positive and finite")
 
     @property
     def alpha(self):
@@ -67,7 +75,7 @@ def gap_grid(velocity, n_cells=60, cluster=2.0, n_fine=20001):
     faces = 1.0 - (1.0 - s) ** cluster
     xf = np.linspace(0.0, 1.0, n_fine)
     u = np.asarray(velocity(xf), dtype=float)
-    u = u / np.trapezoid(u, xf)
+    u = u / _trapezoid(u, xf)
     cum = np.concatenate([[0.0], np.cumsum(0.5 * (u[1:] + u[:-1]) * np.diff(xf))])
     uc = np.diff(np.interp(faces, xf, cum))
     return GapGrid(faces=faces, centres=0.5 * (faces[1:] + faces[:-1]), width=np.diff(faces), uc=uc,
@@ -93,6 +101,10 @@ def march_gap(grid, zeta_end, T_in, T_wall, source=None, Bi=np.inf, n_steps=400,
     or a Robin condition dT/dxi = -Bi (T_w - T_wall) with the wall temperature T_w eliminated.
     source(xi_lo, xi_hi) returns the integral of the heat source over a cell (same units).
     Steps are graded, zeta_m = zeta_end (m/n)^grade, to resolve the entrance."""
+    if not (zeta_end > 0.0 and n_steps >= 1):
+        raise ValueError("zeta_end must be positive and n_steps >= 1")
+    if Bi < 0.0 or np.isnan(Bi):
+        raise ValueError("Bi must be non-negative")
     g = grid
     n = g.centres.size
     dc = np.diff(g.centres)
@@ -100,7 +112,7 @@ def march_gap(grid, zeta_end, T_in, T_wall, source=None, Bi=np.inf, n_steps=400,
     if np.isinf(Bi):
         cw = 1.0 / w_wall                                  # wall conductance
     else:
-        cw = 1.0 / (w_wall + 1.0 / Bi)                     # cell centre -> wall -> surroundings
+        cw = 1.0 / (w_wall + 1.0 / Bi) if Bi > 0.0 else 0.0  # cell centre -> wall -> surroundings
     lo = np.r_[0.0, 1.0 / dc]                              # coupling to the cell below (mid-plane side)
     up = np.r_[1.0 / dc, cw]                               # coupling to the cell above (wall side)
     S = np.zeros(n) if source is None else np.array([source(a, b) for a, b in zip(g.faces[:-1], g.faces[1:])])
@@ -134,10 +146,12 @@ def march_gap(grid, zeta_end, T_in, T_wall, source=None, Bi=np.inf, n_steps=400,
     return SlitTemperature(zeta=zs, T=Ts, T_bulk=Tb, flux=flux, grid=g, T_wall=float(T_wall))
 
 
-def slit_profile(q, h, fluid, T=None):
+def slit_profile(q, h, fluid, T=None, n_points=2001):
     """Velocity profile function u(xi) of the slit flow carrying q per unit width (isothermal)."""
     G = slit_gradient(q, h, fluid, T)
-    return lambda xi: slit_velocity(xi, G, h, fluid, T, n_points=2001)
+    s = np.linspace(0.0, 1.0, n_points)
+    u = slit_velocity(s, G, h, fluid, T, n_points=n_points)
+    return lambda xi: np.interp(np.abs(np.asarray(xi, dtype=float)), s, u)
 
 
 def nusselt(res):
@@ -194,6 +208,12 @@ def march_coupled(q, h, L, fluid, melt, T_in, T_wall, Bi=np.inf, n_cells=60, n_s
     with the viscosity evaluated at the local temperature (fluid.shear_rate(tau, T)). Steps are
     BDF2 (two backward-Euler half steps to start), with `picard` updates of G, the layer faces
     and the dissipation per step. heating=False drops the dissipation."""
+    if not (q > 0.0 and h > 0.0 and L > 0.0):
+        raise ValueError("q, h and L must be positive")
+    if Bi < 0.0 or np.isnan(Bi):
+        raise ValueError("Bi must be non-negative")
+    if n_cells < 2 or n_steps < 1:
+        raise ValueError("n_cells must be >= 2 and n_steps >= 1")
     H = 0.5 * h
     xi_f = np.linspace(0.0, 1.0, n_fine)
     T_in = float(T_in)
@@ -210,6 +230,11 @@ def march_coupled(q, h, L, fluid, melt, T_in, T_wall, Bi=np.inf, n_cells=60, n_s
     else:
         wall_c = lambda wn: 1.0 / (wn + 1.0 / Bi) if Bi > 0 else 0.0
 
+    def _wall_face(T_last, wn):
+        if not np.isfinite(Bi):
+            return float(T_wall)
+        return float((T_last + Bi * wn * T_wall) / (1.0 + Bi * wn))
+
     def state(T, G_guess):
         """Pressure gradient, faces and dissipation for the layer temperatures T."""
         G = G_guess
@@ -217,8 +242,7 @@ def march_coupled(q, h, L, fluid, melt, T_in, T_wall, Bi=np.inf, n_cells=60, n_s
         for _ in range(3):                                   # faces depend on the profile, which depends on faces
             centres = 0.5 * (faces[1:] + faces[:-1])
             wn = 1.0 - centres[-1]
-            cw = wall_c(wn)
-            T_face = (T[-1] + cw * wn * T_wall) / (1.0 + cw * wn) if np.isfinite(Bi) else T_wall
+            T_face = _wall_face(T[-1], wn)
             T_prof = np.interp(xi_f, np.r_[0.0, centres, 1.0], np.r_[T[0], T, T_face])
             # Newton on ln G for the flow rate (secant slope), written out
             lg = np.log(G)
@@ -233,6 +257,8 @@ def march_coupled(q, h, L, fluid, melt, T_in, T_wall, Bi=np.inf, n_cells=60, n_s
             G = np.exp(lg)
             faces = np.interp(cumU, cu / cu[-1], xi_f)
             faces[0], faces[-1] = 0.0, 1.0
+        wn_final = 1.0 - 0.5 * (faces[-1] + faces[-2])
+        T_face = _wall_face(T[-1], wn_final)
         D = np.diff(np.interp(faces, xi_f, cphi))
         return G, faces, D, T_face
 
@@ -307,7 +333,12 @@ def march_averaged(q, h, L, fluid, melt, T_in, T_wall, Bi=np.inf, Nu=None, n_ste
     with the pressure gradient G of the slit evaluated at the mean temperature T. Nu may be a
     number, a function of the distance l, or None (the fully developed value for the inlet velocity
     profile). Backward-Euler steps graded towards the entrance, with two fixed-point updates of G."""
-    from .channel import slit_gradient
+    if not (q > 0.0 and h > 0.0 and L > 0.0):
+        raise ValueError("q, h and L must be positive")
+    if Bi < 0.0 or np.isnan(Bi):
+        raise ValueError("Bi must be non-negative")
+    if n_steps < 1:
+        raise ValueError("n_steps must be >= 1")
     H = 0.5 * h
     if Nu is None:
         grid = gap_grid(slit_profile(q, h, fluid, T_in), n_cells=80)
@@ -316,8 +347,10 @@ def march_averaged(q, h, L, fluid, melt, T_in, T_wall, Bi=np.inf, Nu=None, n_ste
 
     def hc(l):
         c = nu_of(l) * melt.k / h
+        if c <= 0.0 or Bi == 0.0:
+            return 0.0
         if np.isfinite(Bi):
-            c = 1.0 / (1.0 / c + H / (Bi * melt.k)) if Bi > 0 else 0.0
+            return 1.0 / (1.0 / c + H / (Bi * melt.k))
         return c
 
     ls = L * (np.arange(n_steps + 1) / n_steps) ** grade
