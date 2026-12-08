@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+_build/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.DS_Store
+.venv/
+venv/
+.virtual_documents/
+Thumbs.db

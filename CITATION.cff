@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this book or its code, please cite it as below."
+title: "Coat-Hanger Sheet Dies — Learning by Computing"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Yanwei
+    email: yanwei.wang@nu.edu.kz
+    orcid: "https://orcid.org/0000-0002-8488-9833"
+repository-code: "https://github.com/ktwyw/sheet-die-design"
+url: "https://ktwyw.github.io/sheet-die-design"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-08
+keywords:
+  - polymer processing
+  - extrusion die
+  - coat-hanger die
+  - non-Newtonian fluid mechanics
+  - lubrication theory
+  - Jupyter Book

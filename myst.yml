@@ -1,0 +1,53 @@
+version: 1
+project:
+  title: Coat-Hanger Sheet Dies — Learning by Computing
+  description: Flow, heat transfer and design of coat-hanger sheet dies, learned by computing in executed Jupyter notebooks.
+  authors:
+    - name: Yanwei Wang
+      email: yanwei.wang@nu.edu.kz
+      orcid: 0000-0002-8488-9833
+  license:
+    content: CC-BY-4.0
+    code: MIT
+  github: https://github.com/ktwyw/sheet-die-design
+  keywords: [polymer processing, extrusion die, coat-hanger die, non-Newtonian fluid mechanics]
+  exclude:
+    - README.md
+    - CHANGELOG.md
+    - DATA_LICENSE.md
+  toc:
+    - file: docs/intro.md
+    - title: "Part I — Distributing the flow"
+      children:
+        - file: notebooks/part1_distribution/01_pressure.ipynb
+        - file: notebooks/part1_distribution/02_tdie.ipynb
+        - file: notebooks/part1_distribution/03_coathanger.ipynb
+        - file: notebooks/part1_distribution/04_hele_shaw.ipynb
+        - file: notebooks/part1_distribution/05_land.ipynb
+    - title: "Part II — Heat"
+      children:
+        - file: notebooks/part2_heat/06_graetz.ipynb
+        - file: notebooks/part2_heat/07_shear_heating.ipynb
+        - file: notebooks/part2_heat/08_averaged.ipynb
+    - title: "Part III — Design"
+      children:
+        - file: notebooks/part3_design/09_throughputs.ipynb
+        - file: notebooks/part3_design/10_lab_die.ipynb
+    - title: Solutions
+      children:
+        - file: solutions/part1_distribution/01_solutions.ipynb
+        - file: solutions/part1_distribution/02_solutions.ipynb
+        - file: solutions/part1_distribution/03_solutions.ipynb
+        - file: solutions/part1_distribution/04_solutions.ipynb
+        - file: solutions/part1_distribution/05_solutions.ipynb
+        - file: solutions/part2_heat/06_solutions.ipynb
+        - file: solutions/part2_heat/07_solutions.ipynb
+        - file: solutions/part2_heat/08_solutions.ipynb
+        - file: solutions/part3_design/09_solutions.ipynb
+        - file: solutions/part3_design/10_solutions.ipynb
+    - file: docs/notation.md
+    - file: docs/references.md
+site:
+  template: book-theme
+  options:
+    logo_text: Sheet-die design
