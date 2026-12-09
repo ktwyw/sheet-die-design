@@ -11,9 +11,9 @@
 [![code: MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE)
 [![text: CC BY 4.0](https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey)](DATA_LICENSE.md)
 
-<img src="docs/images/ch01_flow_curve.png" width="720" alt="Flow curve of a polypropylene melt and velocity profiles across the gap of a die land">
+<img src="docs/images/coathanger_morph.gif" width="820" alt="2D Hele-Shaw pressure field and exit flow uniformity as a flat T-die morphs into a constant-wall-stress coat-hanger die">
 
-*Chapter 1: the flow curve of a polypropylene melt with the shear rates in the die land and manifold marked (left), and how much blunter its velocity profile is than a Newtonian one (right).*
+*Part I in motion (Chapters 2–4): morphing a 1 m polypropylene T-die into a constant-wall-stress coat-hanger die at 300 kg/h (2D nonlinear Hele–Shaw finite elements). As the manifold tapers and arches upstream, the isobars straighten horizontally and the maximum exit-flow error drops from 104 % to 0.2 % (`scripts/make_animations.py`).*
 
 </div>
 
@@ -73,6 +73,20 @@ Die design is usually taught from finished formulas. The formulas hide what they
 | Ch. 9: robust design | 1D die model | 2D Hele–Shaw solution | $\sigma_q$ 0.021/0.023 against 0.020/0.020 |
 | Ch. 10: land in series | 2D die with a land of its own gap | 1D slit laws | $4\times10^{-5}$ |
 | Ch. 10: laboratory die | reconstructed die, one fitted land gap | measured pressures, temperatures and strip weights (Arpin et al. 1994) | pressure rms 2.4–3.7 %; $U$ 0.86 against 0.89 (HDPE), 0.965 against 0.966 (LLDPE) at low flow |
+
+## Physics in motion
+
+<p align="center">
+<img src="docs/images/shear_heating.gif" width="820" alt="Coupled 2D shear heating across the slit gap showing twin hot near-wall layers compared with a gap-averaged temperature">
+</p>
+
+*Part II (Chapters 6–8): coupled von Mises shear-heating march along the 81 mm centre slit at 1200 kg/h (steel walls, Bi = 5.2, inlet 230 °C). Twin hot layers ignite near both walls (peaking at 238.6 °C) while the core stays at 230 °C — structure a gap-averaged temperature misses (`scripts/make_animations.py`).*
+
+<p align="center">
+<img src="docs/images/die_thermal_control.gif" width="820" alt="Whole-die 2D coupled temperature field and exit flow balance tilting from edge-heavy to centre-heavy as die wall temperature sweeps from 205 to 250 °C">
+</p>
+
+*Part III (Chapters 8–9): whole-die 2D coupled flow and gap-resolved temperature at 600 kg/h (Bi = 5.2) as the die wall temperature sweeps from 205 °C to 250 °C. Cooling the walls below the 230 °C melt inlet cancels shear heating in the longer centre path, tilting the exit flow from edge-heavy through balanced to centre-heavy (`scripts/make_animations.py`).*
 
 ## Gallery
 
@@ -160,7 +174,7 @@ Solutions: [Chapter 1](solutions/part1_distribution/01_solutions.ipynb) · [Chap
 | `sheetdie.coathanger` | coat-hanger design with constant manifold wall stress, closed-form slit profile; linear theory of the response to throughput (`throughput_response`) |
 | `sheetdie.thermal` | temperature across the gap marched along the flow (finite volumes, BDF2); Nusselt numbers; flow and temperature solved together with viscous heating, in layers that follow the flow (`march_coupled`); gap-averaged temperature (`march_averaged`) |
 | `sheetdie.reference` | more complete solutions (SciPy): finite-volume flow in a rectangular duct; adaptive T-die and coat-hanger solution without tables; two-dimensional slit flow coupled to the manifold, and through slabs with a stepped gap (finite elements); flow and temperature of the whole die, gap-averaged or gap-resolved, with an optional land of its own gap (`die_heat`); Graetz eigenfunction series |
-| `sheetdie.plotting` | figure style: boxed axes, inward ticks, panel labels (Matplotlib) |
+| `sheetdie.plotting` | figure style: boxed axes, inward ticks, panel labels, and a 14-stop diverging colormap adapted from Josey et al., *Nature* 636, 635–639 (2024) |
 
 ## Repository layout
 
@@ -170,7 +184,7 @@ notebooks/part1_distribution/, part2_heat/, part3_design/  executed chapter note
 solutions/part1_distribution/, part2_heat/, part3_design/  executed solutions
 tests/                       pytest tests
 docs/                        introduction, notation, references, images
-scripts/                     README gallery
+scripts/                     README gallery and physics animations
 .github/workflows/           tests and book deployment
 myst.yml                     Jupyter Book 2 configuration
 ```

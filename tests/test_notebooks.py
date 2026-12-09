@@ -75,3 +75,18 @@ def test_gallery_script_and_readme_images_in_sync():
     assert images_dir == readme_imgs
     img_tags = re.findall(r"<img\b[^>]*>", readme_text)
     assert img_tags and all("alt=" in tag for tag in img_tags)
+
+
+def test_readme_and_intro_animations_exist_and_are_valid_gif():
+    img_dir = ROOT / "docs" / "images"
+    readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
+    intro_text = (ROOT / "docs" / "intro.md").read_text(encoding="utf-8")
+    expected = ("coathanger_morph.gif", "shear_heating.gif", "die_thermal_control.gif")
+    for name in expected:
+        p = img_dir / name
+        assert p.is_file(), f"missing animation {name}"
+        header = p.read_bytes()[:6]
+        assert header in (b"GIF87a", b"GIF89a"), f"{name} is not a valid GIF"
+        assert p.stat().st_size > 100_000, f"{name} looks unexpectedly tiny ({p.stat().st_size} bytes)"
+        assert f"docs/images/{name}" in readme_text
+        assert f"images/{name}" in intro_text
